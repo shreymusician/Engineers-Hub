@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login — Engineer's Hub</title>
+    <link rel="stylesheet" href="login.css" />
+  </head>
+  <body>
+    <main class="page-root">
+      <div class="bg-overlay"></div>
+      <div class="container">
+        <div class="card" role="main" aria-labelledby="welcome">
+          <div class="brand">
+            <!-- Place your logo at assets/logo.png. If you prefer, update the src to the absolute path where the provided image is stored. -->
+            <img
+              id="logoImg"
+              src="file:///C:/Users/Admin/Downloads/Engineer%E2%80%99s%20Hub%20Logo%20Design%20(1).png"
+              alt="Engineer's Hub logo"
+              onerror="this.onerror=null;this.src='assets/logo.png'"
+            />
+            <div class="brand-text">
+              <h1 id="welcome">Engineer's Hub</h1>
+              <p class="tag">Where engineers meet, learn and build together</p>
+            </div>
+            <button
+              id="themeToggle"
+              class="theme-toggle"
+              aria-label="Toggle theme"
+            >
+              🌙 Change theme
+            </button>
+          </div>
+
+          <form id="loginForm" class="form" autocomplete="on" novalidate>
+            <div class="field">
+              <label for="username">Username</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                inputmode="text"
+                required
+                placeholder="abc@gmail.com"
+              />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                placeholder="••••••••"
+              />
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn primary">Sign in</button>
+              <button
+                type="button"
+                id="googleSignIn"
+                class="btn google"
+                aria-label="Sign in with Google"
+              >
+                <span class="g-text">Sign in with Google</span>
+              </button>
+            </div>
+
+            <div class="links">
+              <a href="#" id="forgot">Forgot password?</a>
+              <span>·</span>
+              <a href="register.html">Register</a>
+            </div>
+
+            <p
+              id="message"
+              class="message"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+        </div>
+      </div>
+    </main>
+    <script src="login.js" defer></script>
+  </body>
+</html>

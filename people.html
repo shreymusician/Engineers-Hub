@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WhatsApp-like Group Chat (Frontend Demo)</title>
+  <style>
+    :root{--bg:#0f1724;--panel:#0b1220;--accent:#10b981;--muted:#9aa4b2;--bubble-sent:#dcf8c6;--bubble-recv:#ffffff}
+    *{box-sizing:border-box;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071020 0%, #071827 100%);color:#e6eef6}
+    .app{height:100vh;display:flex;gap:18px;padding:18px}
+    .sidebar{width:320px;background:linear-gradient(180deg,#071827,#071227);border-radius:12px;padding:14px;display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .logo{width:44px;height:44px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#052018}
+    .search{margin-bottom:12px}
+    .search input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .groups{flex:1;overflow:auto;padding-right:6px}
+    .group{display:flex;gap:10px;padding:10px;border-radius:8px;cursor:pointer;align-items:center}
+    .group:hover{background:rgba(255,255,255,0.02)}
+    .group.active{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.08)}
+    .avatar{width:48px;height:48px;border-radius:12px;background:#0b2230;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:600}
+    .group .meta{flex:1}
+    .group .meta .title{font-weight:600}
+    .group .meta .sub{color:var(--muted);font-size:13px}
+    .new-group{margin-top:12px}
+
+    .chat{flex:1;display:flex;flex-direction:column;background:linear-gradient(180deg,#071227,#02111a);border-radius:12px;overflow:hidden}
+    .chat-header{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .chat-header .title{font-weight:700}
+    .members{color:var(--muted);font-size:13px}
+    .messages{flex:1;padding:20px;overflow:auto;background-image:linear-gradient(transparent, rgba(255,255,255,0.01));}
+    .bubble-row{display:flex;margin-bottom:10px;align-items:flex-end}
+    .bubble{max-width:70%;padding:10px 12px;border-radius:12px;line-height:1.3;box-shadow:0 1px 0 rgba(0,0,0,0.2)}
+    .sent{margin-left:auto;background:var(--bubble-sent);color:#111}
+    .recv{background:var(--bubble-recv);color:#061826}
+    .meta-time{font-size:11px;color:var(--muted);margin-top:6px}
+    .file-thumb{display:inline-block;padding:8px;border-radius:8px;border:1px dashed rgba(0,0,0,0.06);margin-top:6px}
+
+    .composer{padding:12px;border-top:1px solid rgba(255,255,255,0.03);display:flex;gap:10px;align-items:center}
+    .composer input[type=text]{flex:1;padding:10px;border-radius:999px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .icon-btn{background:transparent;border:0;padding:8px;border-radius:8px;cursor:pointer}
+    .send-btn{background:var(--accent);border:0;color:#052018;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+
+    /* small responsive */
+    @media (max-width:850px){.sidebar{display:none}.app{padding:8px}.chat{border-radius:8px}}
+    .muted-small{color:var(--muted);font-size:12px}
+    .no-messages{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);flex-direction:column}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:flex;align-items:center;justify-content:center}
+    .modal{background:#051523;padding:18px;border-radius:12px;width:420px}
+    .modal h3{margin:0 0 8px 0}
+    .file-link{display:block;margin-top:6px;color:var(--accent);text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar" aria-label="Groups list">
+      <div class="brand">
+        <div class="logo">GH</div>
+        <div>
+          <div style="font-weight:700">GroupHub</div>
+          <div class="muted-small">WhatsApp-like group chat (demo)</div>
+        </div>
+      </div>
+      <div class="search"><input id="search" placeholder="Search groups or messages" /></div>
+      <div class="groups" id="groups"></div>
+      <div class="new-group">
+        <button id="btnNewGroup" class="send-btn" style="width:100%">+ Create new group</button>
+      </div>
+    </div>
+
+    <div class="chat">
+      <div class="chat-header">
+        <div style="width:48px;height:48px;border-radius:10px;background:#052826;display:flex;align-items:center;justify-content:center;font-weight:700">G</div>
+        <div>
+          <div class="title" id="chatTitle">Select a group</div>
+          <div class="members" id="chatMembers">No group selected</div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="no-messages" id="noMessagesMsg">
+          <div style="font-size:28px;margin-bottom:6px">No messages yet</div>
+          <div class="muted-small">Create a group or select an existing group to start chatting.</div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <input id="inputMessage" type="text" placeholder="Type a message and press Enter" />
+        <input id="fileInput" type="file" style="display:none" />
+        <button id="btnAttach" class="icon-btn" title="Attach file">📎</button>
+        <button id="btnSend" class="send-btn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for new group -->
+  <div id="modal" style="display:none" class="modal-backdrop">
+    <div class="modal">
+      <h3>Create new group</h3>
+      <div style="margin-bottom:8px"><input id="groupName" placeholder="Group name" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" /></div>
+      <div style="margin-bottom:8px"><input id="groupMembers" placeholder="Members (comma separated)" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="btnCancel" class="icon-btn">Cancel</button>
+        <button id="btnCreate" class="send-btn">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple frontend-only WhatsApp-like group chat demo.
+    // Data model stored in localStorage under 'gh.groups'
+
+    const storageKey = 'gh.groups'
+    let groups = []
+    let currentGroupId = null
+
+    function uid(){return 'g_' + Math.random().toString(36).slice(2,9)}
+    function nowISO(){return new Date().toISOString()}
+    function timeShort(iso){const d=new Date(iso);return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+
+    function save(){localStorage.setItem(storageKey, JSON.stringify(groups))}
+    function load(){groups = JSON.parse(localStorage.getItem(storageKey) || 'null') || []; if(groups.length===0){ // seed demo group
+        groups.push({id:uid(), name:'Friends', members:['You','Asha','Ravi'], messages:[
+          {id:uid(), from:'Asha', type:'text', text:'Hey! Welcome to the group 👋', t:nowISO()},
+          {id:uid(), from:'Ravi', type:'text', text:'Share your weekend pics!', t:nowISO()}
+        ]})
+        save()
+      }}
+
+    function renderGroups(filter=''){
+      const container = document.getElementById('groups'); container.innerHTML=''
+      groups.forEach(g=>{
+        if(filter && !(g.name.toLowerCase().includes(filter) || (g.messages||[]).some(m=>m.text && m.text.toLowerCase().includes(filter)))) return
+        const el = document.createElement('div'); el.className='group' + (g.id===currentGroupId?' active':'')
+        el.onclick = ()=>{ currentGroupId = g.id; renderAll() }
+        const avatar = document.createElement('div'); avatar.className='avatar'; avatar.textContent = g.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase()
+        const meta = document.createElement('div'); meta.className='meta'
+        const title = document.createElement('div'); title.className='title'; title.textContent = g.name
+        const sub = document.createElement('div'); sub.className='sub';
+        const last = (g.messages && g.messages[g.messages.length-1])
+        sub.textContent = last ? (last.type==='text' ? (last.from+': '+(last.text.length>40?last.text.slice(0,40)+'...':last.text)) : (last.from+': sent a file')) : 'No messages yet'
+        meta.appendChild(title); meta.appendChild(sub)
+        el.appendChild(avatar); el.appendChild(meta)
+        container.appendChild(el)
+      })
+    }
+
+    function renderMessages(){
+      const container = document.getElementById('messages'); container.querySelectorAll('.message-row')?.forEach(n=>n.remove())
+      const noMsg = document.getElementById('noMessagesMsg')
+      const g = groups.find(x=>x.id===currentGroupId)
+      if(!g){ noMsg.style.display='flex'; document.getElementById('chatTitle').textContent='Select a group'; document.getElementById('chatMembers').textContent='No group selected'; return }
+      noMsg.style.display='none'
+      document.getElementById('chatTitle').textContent = g.name
+      document.getElementById('chatMembers').textContent = g.members.join(', ')
+      container.innerHTML=''
+      if((g.messages||[]).length===0){ container.appendChild(noMsg); return }
+      g.messages.forEach(msg=>{
+        const row = document.createElement('div'); row.className='bubble-row message-row'
+        const bubble = document.createElement('div'); bubble.className='bubble ' + (msg.from==='You'?'sent':'recv')
+        if(msg.type==='text'){
+          bubble.innerHTML = '<div style="font-weight:600;font-size:13px">'+(msg.from==='You'?'You':msg.from)+'</div>' + '<div style="margin-top:6px">'+escapeHtml(msg.text).replace(/\n/g,'<br/>')+'</div>'
+        } else if(msg.type==='image'){
+          bubble.innerHTML = '<div style="font-weight:600;font-size:13px">'+(msg.from==='You'?'You':msg.from)+'</div>'
+          const img = document.createElement('img'); img.src = msg.data; img.style.maxWidth='320px'; img.style.borderRadius='8px'; img.style.marginTop='8px'; img.alt = msg.name || 'image'
+          bubble.appendChild(img)
+        } else if(msg.type==='file'){
+          bubble.innerHTML = '<div style="font-weight:600;font-size:13px">'+(msg.from==='You'?'You':msg.from)+'</div>'
+          const fileDiv = document.createElement('div'); fileDiv.className='file-thumb'
+          const a = document.createElement('a'); a.href = msg.data; a.download = msg.name || 'file'; a.textContent = 'Download: ' + (msg.name || 'file')
+          fileDiv.appendChild(a)
+          bubble.appendChild(fileDiv)
+        }
+        const t = document.createElement('div'); t.className='meta-time'; t.textContent = timeShort(msg.t)
+        bubble.appendChild(t)
+        row.appendChild(bubble)
+        container.appendChild(row)
+      })
+      // scroll to bottom
+      container.scrollTop = container.scrollHeight
+    }
+
+    function escapeHtml(str){return String(str).replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+
+    function openNewGroup(){document.getElementById('modal').style.display='flex'; document.getElementById('groupName').focus()}
+    function closeModal(){document.getElementById('modal').style.display='none'}
+
+    function createGroup(){
+      const name = document.getElementById('groupName').value.trim();
+      const members = document.getElementById('groupMembers').value.split(',').map(s=>s.trim()).filter(Boolean)
+      if(!name) return alert('Please enter a group name')
+      const g = {id:uid(), name, members: members.length?members:['You'], messages: []}
+      groups.unshift(g); save(); currentGroupId = g.id; closeModal(); renderAll()
+    }
+
+    function sendMessage(){
+      const txt = document.getElementById('inputMessage').value.trim();
+      if(!currentGroupId) return alert('Select a group first')
+      if(!txt) return
+      const g = groups.find(x=>x.id===currentGroupId)
+      const m = {id:uid(), from:'You', type:'text', text:txt, t:nowISO()}
+      g.messages.push(m); save(); document.getElementById('inputMessage').value=''; renderMessages(); renderGroups(document.getElementById('search').value.toLowerCase())
+    }
+
+    function attachFile(){
+      if(!currentGroupId) { alert('Select a group first'); return }
+      const fi = document.getElementById('fileInput'); fi.value = '';
+      fi.onchange = (e)=>{
+        const f = e.target.files[0]; if(!f) return
+        const reader = new FileReader();
+        reader.onload = ()=>{
+          const data = reader.result
+          const g = groups.find(x=>x.id===currentGroupId)
+          const type = f.type.startsWith('image/') ? 'image' : 'file'
+          const m = {id:uid(), from:'You', type, name:f.name, data, t:nowISO()}
+          g.messages.push(m); save(); renderMessages(); renderGroups(document.getElementById('search').value.toLowerCase())
+        }
+        reader.readAsDataURL(f)
+      }
+      fi.click()
+    }
+
+    // quick demo: allow simulated incoming message (for feel)
+    function simulateIncoming(){
+      const g = groups.find(x=>x.id===currentGroupId); if(!g) return
+      const m = {id:uid(), from: g.members.length>1?g.members[ Math.floor(Math.random()*g.members.length) ] : 'Friend', type:'text', text:'Auto reply: got it 👍', t:nowISO()}
+      g.messages.push(m); save(); renderMessages(); renderGroups(document.getElementById('search').value.toLowerCase())
+    }
+
+    // wire up
+    document.getElementById('btnNewGroup').onclick = openNewGroup
+    document.getElementById('btnCancel').onclick = closeModal
+    document.getElementById('btnCreate').onclick = createGroup
+    document.getElementById('btnSend').onclick = sendMessage
+    document.getElementById('inputMessage').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ sendMessage() } })
+    document.getElementById('btnAttach').onclick = attachFile
+    document.getElementById('search').addEventListener('input',(e)=>{ renderGroups(e.target.value.trim().toLowerCase()) })
+
+    // init
+    load(); renderGroups(); renderMessages();
+
+    // expose simulate to window for testing in console
+    window.simulateIncoming = simulateIncoming
+
+    // helpful note: double-click a group to rename (demo)
+    document.getElementById('groups').addEventListener('dblclick',(ev)=>{
+      const el = ev.target.closest('.group'); if(!el) return
+      const idx = Array.from(document.getElementById('groups').children).indexOf(el)
+      const g = groups[idx]; const n = prompt('Rename group', g.name); if(n){g.name=n; save(); renderAll()} })
+
+    function renderAll(){ renderGroups(document.getElementById('search').value.trim().toLowerCase()); renderMessages() }
+
+    // small helper to download full localStorage (for demo)
+    window.downloadState = ()=>{
+      const a = document.createElement('a'); a.href = 'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(groups,null,2)); a.download='groups.json'; a.click();
+    }
+
+  </script>
+</body>
+</html>

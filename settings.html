@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Settings</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 220px;
+      background: #0f172a;
+      color: #fff;
+      padding: 20px;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .menu button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #1e293b;
+      color: #fff;
+      transition: 0.2s;
+    }
+    .menu button:hover {
+      background: #334155;
+    }
+    .content {
+      flex: 1;
+      padding: 20px;
+      background: #f8fafc;
+      overflow-y: auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      max-width: 700px;
+      margin: auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .card h2 {
+      margin-top: 0;
+    }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+    .save-btn {
+      margin-top: 15px;
+      background: #10b981;
+      color: #fff;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .dark {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    .dark .card {
+      background: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    .profile-pic {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .profile-pic img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Menu</h2>
+    <div class="menu">
+      <a href="home.html"><button>Home</button></a>
+      <button onclick="showPage('settings')">Settings</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="home" class="card">
+      <h2>Welcome</h2>
+      <p>This is your mini project homepage. Use the sidebar to navigate.</p>
+    </div>
+
+    <div id="settings" class="card" style="display:none;">
+      <h2>Settings</h2>
+
+      <!-- Theme -->
+      <label for="theme">Theme</label>
+      <select id="theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+
+      <!-- Font Size -->
+      <label for="fontSize">Font Size</label>
+      <select id="fontSize">
+        <option value="14px">Small</option>
+        <option value="16px" selected>Medium</option>
+        <option value="18px">Large</option>
+      </select>
+
+      <!-- Profile Info -->
+      <label for="name">Profile Name</label>
+      <input type="text" id="name" placeholder="Enter your name">
+
+      <label for="email">Profile Email</label>
+      <input type="email" id="email" placeholder="Enter your email">
+
+      <!-- Profile Picture -->
+      <label>Profile Picture</label>
+      <div class="profile-pic">
+        <img id="profileImage" src="https://via.placeholder.com/60" alt="Profile">
+        <input type="file" id="uploadPic" accept="image/*">
+      </div>
+
+      <!-- Notifications -->
+      <label>Notifications</label>
+      <select id="notifications">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+
+      <!-- Privacy -->
+      <label>Privacy</label>
+      <select id="privacy">
+        <option value="public">Show Info Publicly</option>
+        <option value="private">Keep Info Private</option>
+      </select>
+
+      <!-- Language -->
+      <label for="language">Language</label>
+      <select id="language">
+        <option value="english">English</option>
+        <option value="hindi">Hindi</option>
+        <option value="tamil">Tamil</option>
+        <option value="telugu">Telugu</option>
+      </select>
+
+      <!-- Change Password -->
+      <label for="password">Change Password</label>
+      <input type="password" id="password" placeholder="Enter new password">
+
+      <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+
+  <script>
+    function showPage(page) {
+      document.getElementById("home").style.display = (page === "home") ? "block" : "none";
+      document.getElementById("settings").style.display = (page === "settings") ? "block" : "none";
+    }
+
+    function saveSettings() {
+      const theme = document.getElementById("theme").value;
+      const fontSize = document.getElementById("fontSize").value;
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const notifications = document.getElementById("notifications").value;
+      const privacy = document.getElementById("privacy").value;
+      const language = document.getElementById("language").value;
+      const password = document.getElementById("password").value;
+      const profilePic = document.getElementById("profileImage").src;
+
+      // Apply theme
+      if (theme === "dark") {
+        document.body.classList.add("dark");
+      } else {
+        document.body.classList.remove("dark");
+      }
+
+      // Apply font size
+      document.body.style.fontSize = fontSize;
+
+      // Save to localStorage
+      localStorage.setItem("settings", JSON.stringify({ 
+        theme, fontSize, name, email, notifications, privacy, language, password, profilePic 
+      }));
+
+      alert("Settings saved!");
+    }
+
+    // Profile picture preview
+    document.getElementById("uploadPic").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          document.getElementById("profileImage").src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Load settings on page load
+    window.onload = () => {
+      const saved = JSON.parse(localStorage.getItem("settings"));
+      if (saved) {
+        document.getElementById("theme").value = saved.theme;
+        document.getElementById("fontSize").value = saved.fontSize;
+        document.getElementById("name").value = saved.name;
+        document.getElementById("email").value = saved.email;
+        document.getElementById("notifications").value = saved.notifications;
+        document.getElementById("privacy").value = saved.privacy;
+        document.getElementById("language").value = saved.language;
+        document.getElementById("profileImage").src = saved.profilePic;
+
+        if (saved.theme === "dark") document.body.classList.add("dark");
+        document.body.style.fontSize = saved.fontSize;
+      }
+    };
+  </script>
+</body>
+</html>

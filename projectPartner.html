@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Find Your Project Partner</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eaf8ff;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --text: #1e293b;
+      --primary: #3b82f6;
+      --secondary: #0ea5e9;
+      --accent: #22d3ee;
+      --success: #22c55e;
+      --warning: #fbbf24;
+      --danger: #ef4444;
+      --chip: #e0f2fe;
+      --chipText: #0284c7;
+      --glow: 0 4px 16px rgba(59,130,246,0.2), 0 2px 8px rgba(14,165,233,0.2);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans";
+      background:
+        radial-gradient(600px 400px at 20% 0, var(--primary), transparent 70%),
+        radial-gradient(500px 300px at 80% 100%, var(--secondary), transparent 70%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(8px);
+      background: var(--card);
+      border-bottom: 1px solid var(--chip);
+      z-index: 10;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+    }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-weight: 700;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: conic-gradient(
+        from 120deg,
+        var(--primary),
+        var(--secondary),
+        var(--accent),
+        var(--primary)
+      );
+      box-shadow: var(--glow);
+    }
+    .title {
+      font-size: 1.25rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr .8fr;
+      gap: 0.8rem;
+      margin-top: 0.9rem;
+    }
+    .control {
+      position: relative;
+    }
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid var(--chip);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s ease;
+    }
+    input::placeholder {
+      color: var(--muted);
+    }
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: var(--glow);
+      transform: translateY(-1px);
+    }
+    .hint {
+      position: absolute;
+      right: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    .count {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: right;
+      margin-top: 0.3rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 1rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+    ul.partner-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1rem;
+      padding: 0;
+      margin: 0;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--chip);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      animation: fadeUp 0.5s ease both;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-color: var(--primary);
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: 0;
+      background: conic-gradient(
+        from var(--r, 0deg),
+        rgba(59,130,246,0.25),
+        rgba(14,165,233,0.25),
+        rgba(34,211,238,0.25),
+        rgba(59,130,246,0.25)
+      );
+      filter: blur(8px);
+      opacity: 0.1;
+      transition: opacity 0.2s ease;
+    }
+    .card:hover::before {
+      opacity: 0.2;
+    }
+    .inner {
+      position: relative;
+      z-index: 1;
+      padding: 1rem;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 0.6rem;
+    }
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex: 0 0 auto;
+      border: 2px solid var(--chip);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .name {
+      font-weight: 700;
+    }
+    .role {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.5rem 0 0.7rem;
+    }
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 8px;
+      background: var(--chip);
+      color: var(--text);
+      border: 1px solid var(--chip);
+      font-size: 0.8rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.success {
+      background: rgba(34,197,94,0.1);
+      color: var(--success);
+      border: 1px solid rgba(34,197,94,0.3);
+    }
+    .badge.warn {
+      background: rgba(251,191,36,0.1);
+      color: var(--warning);
+      border: 1px solid rgba(251,191,36,0.3);
+    }
+    .badge.danger {
+      background: rgba(239,68,68,0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+    .chip {
+      background: var(--chip);
+      color: var(--chipText);
+      border: 1px solid var(--chip);
+      padding: 0.28rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: var(--glow);
+      color: #fff;
+    }
+    .btn.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--chip);
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    footer {
+      max-width: 1200px;
+      margin: 1rem auto 2.2rem;
+      padding: 0 1.25rem;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 720px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+      .subtitle {
+        display: none;
+      }
+      .count {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="titlebar">
+        <div class="app-title">
+          <div class="logo"></div>
+          <div>
+            <div class="title">Find your project partner</div>
+            <div class="subtitle">Browse contributors by skills, location, and availability</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <input id="q" type="text" placeholder="Search name, skill, tool, city..." />
+          <span class="hint">⌕</span>
+        </div>
+        <div class="control">
+          <select id="skillFilter">
+            <option value="">All skills</option>
+            <option>AI/ML</option>
+            <option>NLP</option>
+            <option>Computer Vision</option>
+            <option>Web Dev</option>
+            <option>Frontend</option>
+            <option>Backend</option>
+            <option>DevOps</option>
+            <option>Data Science</option>
+            <option>Cloud</option>
+            <option>Mobile</option>
+            <option>UI/UX</option>
+            <option>Cybersecurity</option>
+            <option>Blockchain</option>
+            <option>AR/VR</option>
+            <option>IoT</option>
+          </select>
+        </div>
+        <div class="control">
+          <select id="availabilityFilter">
+            <option value="">Any availability</option>
+            <option>Weeknights</option>
+            <option>Weekends</option>
+            <option>Flexible</option>
+            <option>10-15 hrs/week</option>
+            <option>15-20 hrs/week</option>
+            <option>20+ hrs/week</option>
+          </select>
+        </div>
+        <div class="control">
+          <select id="locationFilter">
+            <option value="">Anywhere</option>
+            <option>Bengaluru</option>
+            <option>Chikkamagaluru</option>
+            <option>Mysuru</option>
+            <option>Mangaluru</option>
+            <option>Hyderabad</option>
+            <option>Pune</option>
+            <option>Mumbai</option>
+            <option>Chennai</option>
+            <option>Delhi</option>
+            <option>Kolkata</option>
+            <option>Jaipur</option>
+            <option>Ahmedabad</option>
+            <option>Kochi</option>
+          </select>
+        </div>
+      </div>
+      <div class="count" id="count">Showing 60 contributors</div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <ul class="partner-list" id="list">
+      <!-- Cards injected by JS -->
+    </ul>
+  </main>
+
+  <footer>
+    Pro tip: Click “Connect” to copy a short intro message tailored to this profile.
+  </footer>
+
+  <script>
+    // 60 dummy profiles
+    const profiles = [
+      {name:"Aarav Nair", role:"ML Engineer", city:"Bengaluru", availability:"15-20 hrs/week", slots:"Evenings, Weekends", skills:["AI/ML","Python","PyTorch","NLP"], img:1},
+      {name:"Ishita Rao", role:"Frontend Developer", city:"Pune", availability:"Weeknights", slots:"Mon-Fri 7–10 PM", skills:["Frontend","React","TypeScript","UI/UX"], img:2},
+      {name:"Karthik Menon", role:"Data Scientist", city:"Hyderabad", availability:"20+ hrs/week", slots:"Flexible", skills:["Data Science","Python","Pandas","ML"], img:3},
+      {name:"Priya Sharma", role:"Product Designer", city:"Mumbai", availability:"Flexible", slots:"Weekdays", skills:["UI/UX","Figma","Design Systems","Accessibility"], img:4},
+      {name:"Rahul Verma", role:"Backend Developer", city:"Delhi", availability:"10-15 hrs/week", slots:"Weekends", skills:["Backend","Node.js","PostgreSQL","DevOps"], img:5},
+      {name:"Neha Gupta", role:"NLP Researcher", city:"Bengaluru", availability:"15-20 hrs/week", slots:"Evenings", skills:["NLP","Transformers","Python","HuggingFace"], img:6},
+      {name:"Aditya Singh", role:"Mobile Developer", city:"Chennai", availability:"Weeknights", slots:"Tue-Thu", skills:["Mobile","Flutter","Firebase"], img:7},
+      {name:"Sahana Iyer", role:"Cloud Engineer", city:"Kochi", availability:"Flexible", slots:"Weekdays", skills:["Cloud","AWS","Terraform","DevOps"], img:8},
+      {name:"Rohit Kulkarni", role:"Full Stack", city:"Pune", availability:"20+ hrs/week", slots:"Flexible", skills:["Web Dev","React","Node.js","MongoDB"], img:9},
+      {name:"Tanvi Desai", role:"Computer Vision Engg", city:"Hyderabad", availability:"15-20 hrs/week", slots:"Weekends", skills:["Computer Vision","OpenCV","PyTorch"], img:10},
+      {name:"Vikram Joshi", role:"DevOps Engineer", city:"Mysuru", availability:"Flexible", slots:"Nights", skills:["DevOps","Docker","Kubernetes","CI/CD"], img:11},
+      {name:"Meera Krishnan", role:"AI/ML Intern", city:"Chikkamagaluru", availability:"10-15 hrs/week", slots:"Weekends", skills:["AI/ML","Scikit-learn","Data Science"], img:12},
+      {name:"Arjun Mehta", role:"Security Analyst", city:"Delhi", availability:"Weeknights", slots:"Mon, Wed, Fri", skills:["Cybersecurity","Networking","Linux"], img:13},
+      {name:"Nisha Bhat", role:"Data Engineer", city:"Bengaluru", availability:"20+ hrs/week", slots:"Flexible", skills:["Data Engineering","Spark","Airflow","SQL"], img:14},
+      {name:"Sourav Ghosh", role:"Backend Dev", city:"Kolkata", availability:"15-20 hrs/week", slots:"Evenings", skills:["Backend","Go","gRPC","PostgreSQL"], img:15},
+      {name:"Aditi Jain", role:"UI Engineer", city:"Jaipur", availability:"Weekends", slots:"Sat-Sun", skills:["Frontend","Vue","Tailwind","UI/UX"], img:16},
+      {name:"Yash Patel", role:"Blockchain Dev", city:"Ahmedabad", availability:"Flexible", slots:"Weeknights", skills:["Blockchain","Solidity","Web3"], img:17},
+      {name:"Harini Mohan", role:"QA Engineer", city:"Chennai", availability:"10-15 hrs/week", slots:"Evenings", skills:["Testing","Cypress","Playwright"], img:18},
+      {name:"Abdul Rehman", role:"Mobile Dev", city:"Hyderabad", availability:"15-20 hrs/week", slots:"Weeknights", skills:["Mobile","Kotlin","Android"], img:19},
+      {name:"Sneha Kapoor", role:"Data Analyst", city:"Pune", availability:"Flexible", slots:"Weekdays", skills:["Data Science","Tableau","SQL","Python"], img:20},
+      {name:"Rakesh R", role:"Embedded Engg", city:"Mangaluru", availability:"Weekends", slots:"Sat-Sun", skills:["IoT","C/C++","Arduino"], img:21},
+      {name:"Divya S", role:"AR/VR Developer", city:"Bengaluru", availability:"20+ hrs/week", slots:"Flexible", skills:["AR/VR","Unity","C#"], img:22},
+      {name:"Naveen Kumar", role:"SRE", city:"Mumbai", availability:"Weeknights", slots:"Wed-Fri", skills:["DevOps","SRE","Monitoring","Grafana"], img:23},
+      {name:"Aishwarya", role:"ML Engineer", city:"Chennai", availability:"15-20 hrs/week", slots:"Evenings", skills:["AI/ML","MLOps","TensorFlow"], img:24},
+      {name:"Pranav Rao", role:"Frontend Dev", city:"Hyderabad", availability:"Flexible", slots:"Weekdays", skills:["Frontend","Svelte","TypeScript"], img:25},
+      {name:"Bhavya", role:"CV Researcher", city:"Delhi", availability:"Weeknights", slots:"Mon-Thu", skills:["Computer Vision","Detection","Segmentation"], img:26},
+      {name:"Sanjana", role:"UX Researcher", city:"Bengaluru", availability:"10-15 hrs/week", slots:"Mornings", skills:["UI/UX","Research","Prototyping"], img:27},
+      {name:"Kunal Shah", role:"Backend Dev", city:"Pune", availability:"15-20 hrs/week", slots:"Evenings", skills:["Backend","Django","PostgreSQL"], img:28},
+      {name:"Riya Sen", role:"NLP Engg", city:"Kolkata", availability:"Flexible", slots:"Weekdays", skills:["NLP","LLMs","RAG","Python"], img:29},
+      {name:"Akash Jain", role:"Cloud Architect", city:"Delhi", availability:"20+ hrs/week", slots:"Flexible", skills:["Cloud","GCP","Kubernetes"], img:30},
+      {name:"Pooja Hegde", role:"Full Stack", city:"Mysuru", availability:"Weeknights", slots:"Tue-Fri", skills:["Web Dev","Next.js","Prisma"], img:31},
+      {name:"Varun V", role:"Security Engg", city:"Hyderabad", availability:"Weekends", slots:"Sat-Sun", skills:["Cybersecurity","AppSec","OWASP"], img:32},
+      {name:"Ananya", role:"iOS Dev", city:"Mumbai", availability:"10-15 hrs/week", slots:"Evenings", skills:["Mobile","SwiftUI","Xcode"], img:33},
+      {name:"Gautam", role:"Data Scientist", city:"Chennai", availability:"15-20 hrs/week", slots:"Flexible", skills:["Data Science","NLP","ML Ops"], img:34},
+      {name:"Madhuri", role:"Product Manager", city:"Bengaluru", availability:"Flexible", slots:"Weekdays", skills:["PM","Roadmaps","Metrics"], img:35},
+      {name:"Tarun", role:"Game Dev", city:"Kochi", availability:"Weeknights", slots:"Mon-Thu", skills:["Unity","C#","Shaders"], img:36},
+      {name:"Zoya", role:"DevRel", city:"Pune", availability:"Weekends", slots:"Sat-Sun", skills:["Community","Docs","Demos"], img:37},
+      {name:"Raghav", role:"ML Engineer", city:"Delhi", availability:"20+ hrs/week", slots:"Flexible", skills:["AI/ML","CV","NLP"], img:38},
+      {name:"Keerthi", role:"Data Engineer", city:"Hyderabad", availability:"15-20 hrs/week", slots:"Evenings", skills:["Data Engineering","DBT","Snowflake"], img:39},  
+      {name:"Faizan", role:"Backend Dev", city:"Ahmedabad", availability:"Weeknights", slots:"Tue-Fri", skills:["Backend","Rust","PostgreSQL"], img:40},
+      {name:"Shivani", role:"UX Designer", city:"Jaipur", availability:"Flexible", slots:"Weekdays", skills:["UI/UX","Design Systems","Prototyping"], img:41},
+      {name:"Ankit", role:"Android Dev", city:"Delhi", availability:"10-15 hrs/week", slots:"Weekends", skills:["Mobile","Kotlin","Compose"], img:42},
+      {name:"Harsh", role:"DevOps Engg", city:"Pune", availability:"20+ hrs/week", slots:"Flexible", skills:["DevOps","GitOps","ArgoCD"], img:43},
+      {name:"Nikita", role:"Data Analyst", city:"Mumbai", availability:"Weeknights", slots:"Mon-Thu", skills:["Data Science","Power BI","SQL"], img:44},
+      {name:"Suresh", role:"IoT Engg", city:"Mangaluru", availability:"Weekends", slots:"Sat-Sun", skills:["IoT","ESP32","MQTT"], img:45},
+      {name:"Pallavi", role:"CV Engg", city:"Bengaluru", availability:"15-20 hrs/week", slots:"Evenings", skills:["Computer Vision","OpenCV","ONNX"], img:46},
+      {name:"Yuvraj", role:"Full Stack", city:"Hyderabad", availability:"Flexible", slots:"Weekdays", skills:["Web Dev","NestJS","React"], img:47},
+      {name:"Ritika", role:"NLP Engg", city:"Kolkata", availability:"Weeknights", slots:"Tue-Fri", skills:["NLP","SpaCy","Prompting"], img:48},
+      {name:"Omkar", role:"Cloud Engg", city:"Pune", availability:"20+ hrs/week", slots:"Flexible", skills:["Cloud","Azure","Bicep"], img:49},
+      {name:"Sonal", role:"Frontend Dev", city:"Mumbai", availability:"10-15 hrs/week", slots:"Weekends", skills:["Frontend","React","Framer Motion"], img:50},
+      {name:"Vivek", role:"Backend Dev", city:"Chennai", availability:"Flexible", slots:"Weekdays", skills:["Backend","Spring Boot","MySQL"], img:51},
+      {name:"Anusha", role:"AI/ML", city:"Bengaluru", availability:"15-20 hrs/week", slots:"Evenings", skills:["AI/ML","RAG","Vector DB"], img:52},
+      {name:"Farah", role:"Security", city:"Delhi", availability:"Weeknights", slots:"Mon-Thu", skills:["Cybersecurity","Threat Modeling"], img:53},
+      {name:"Tejas", role:"AR/VR", city:"Hyderabad", availability:"Weekends", slots:"Sat-Sun", skills:["AR/VR","Unreal","Blueprints"], img:54},
+      {name:"Rohini", role:"Data Scientist", city:"Kochi", availability:"10-15 hrs/week", slots:"Mornings", skills:["Data Science","Time Series"], img:55},
+      {name:"Mahesh", role:"DevOps", city:"Mysuru", availability:"Flexible", slots:"Nights", skills:["DevOps","Ansible","Linux"], img:56},
+      {name:"Aman", role:"Blockchain", city:"Ahmedabad", availability:"15-20 hrs/week", slots:"Evenings", skills:["Blockchain","Solana","Rust"], img:57},
+      {name:"Jyoti", role:"Frontend", city:"Jaipur", availability:"Weeknights", slots:"Mon-Fri", skills:["Frontend","Angular","RxJS"], img:58},
+      {name:"Santosh", role:"Mobile", city:"Chikkamagaluru", availability:"Weekends", slots:"Sat-Sun", skills:["Mobile","React Native","Expo"], img:59},
+      {name:"Lavanya", role:"Cloud/DevOps", city:"Bengaluru", availability:"20+ hrs/week", slots:"Flexible", skills:["Cloud","DevOps","Cost Opt"], img:60},
+    ];
+
+    // Helpers & rendering
+    const listEl = document.getElementById('list');
+    const qEl = document.getElementById('q');
+    const skillEl = document.getElementById('skillFilter');
+    const availEl = document.getElementById('availabilityFilter');
+    const locEl = document.getElementById('locationFilter');
+    const countEl = document.getElementById('count');
+
+    function badgeClass(av) {
+      if (av.includes("20+")|| av==="Flexible") return "success";
+      if (av.includes("15-20")|| av==="Weeknights") return "warn";
+      return "danger";
+    }
+
+    function createCard(p, i) {
+      const li = document.createElement('li');
+      li.className = 'card';
+      li.style.setProperty('--r', (i*31)%360 + 'deg');
+
+      const badge = badgeClass(p.availability);
+      const skills = p.skills.map(s=>`<span class="chip">${s}</span>`).join('');
+      li.innerHTML = `
+        <div class="inner">
+          <div class="header">
+            <div class="avatar">
+              <img src="https://i.pravatar.cc/100?img=${(p.img%70)+1}" alt="${p.name}" />
+            </div>
+            <div>
+              <div class="name">${p.name}</div>
+              <div class="role">${p.role}</div>
+            </div>
+          </div>
+          <div class="meta">
+            <div class="meta-item">📍 ${p.city}</div>
+            <div class="meta-item">⏱ ${p.slots}</div>
+            <div class="badge ${badge}">Avail: ${p.availability}</div>
+          </div>
+          <div class="skills">${skills}</div>
+          <div class="actions">
+            <button class="btn primary">Connect</button>
+            <button class="btn ghost">View profile</button>
+          </div>
+        </div>`;
+      li.querySelector('.btn.primary').addEventListener('click', ()=>{
+        const intro = `Hey ${p.name.split(' ')[0]}, your ${p.role} skills in ${p.skills.slice(0,2).join(', ')} look great! Mind a quick chat?`;
+        navigator.clipboard.writeText(intro).then(()=>{
+          const btn = li.querySelector('.btn.primary');
+          btn.textContent = 'Copied ✅';
+          setTimeout(()=> btn.textContent = 'Connect', 1400);
+        });
+      });
+      return li;
+    }
+
+    function render(items) {
+      listEl.innerHTML = '';
+      items.forEach((p,i)=> listEl.appendChild(createCard(p,i)));
+      countEl.textContent = `Showing ${items.length} contributors`;
+    }
+
+    function filter() {
+      const q = qEl.value.trim().toLowerCase();
+      const skill = skillEl.value;
+      const avail = availEl.value;
+      const loc = locEl.value;
+      const out = profiles.filter(p=>{
+        const text = [p.name,p.role,p.city,p.availability,p.slots,...p.skills].join(' ').toLowerCase();
+        const okText = text.includes(q);
+        const okSkill = !skill || p.skills.includes(skill);
+        const okAvail = !avail || p.availability===avail || p.slots.includes(avail);
+        const okLoc = !loc || p.city===loc;
+        return okText && okSkill && okAvail && okLoc;
+      });
+      render(out);
+    }
+
+    // init
+    render(profiles);
+    [qEl, skillEl, availEl, locEl].forEach(el=> el.addEventListener('input', filter));
+    [skillEl, availEl, locEl].forEach(el=> el.addEventListener('change', filter));
+  </script>
+</body>
+</html>

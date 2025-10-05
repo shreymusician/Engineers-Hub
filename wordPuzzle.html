@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Word Puzzle Game</title>
+    <link rel="stylesheet" href="wordPuzzle.css" />
+  </head>
+  <body>
+    <div class="game-container">
+      <h1>Word Puzzle</h1>
+      <div class="stats">
+        <p>Score: <span id="score">0</span></p>
+        <p>Time: <span id="timer">60</span>s</p>
+      </div>
+      <div class="word-display" id="word-display"></div>
+      <div class="scrambled-word" id="scrambled-word"></div>
+      <input type="text" id="guess-input" placeholder="Enter your guess" />
+      <button id="submit-btn">Submit</button>
+      <button id="hint-btn">Hint</button>
+      <button id="new-game-btn">New Word</button>
+      <div class="message" id="message"></div>
+    </div>
+    <script src="wordPuzzle.js"></script>
+  </body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enhanced 16-Tile Puzzle Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+    }
+
+    .stats span {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stats strong {
+      font-size: 1.5rem;
+      color: #fdbb2d;
+    }
+
+    .puzzle-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 4px;
+      margin: 0 auto 25px;
+      width: 400px;
+      height: 400px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .tile {
+      background: linear-gradient(45deg, #3498db, #8e44ad);
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      user-select: none;
+    }
+
+    .tile:hover:not(.empty) {
+      transform: scale(1.03);
+      background: linear-gradient(45deg, #2980b9, #9b59b6);
+    }
+
+    .empty {
+      background: transparent;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(to right, #ff416c, #ff4b2b);
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #message {
+      font-size: 1.5rem;
+      height: 40px;
+      margin-top: 15px;
+      color: #fdbb2d;
+      font-weight: bold;
+    }
+
+    .difficulty {
+      margin-top: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .difficulty button {
+      background: linear-gradient(to right, #3498db, #2ecc71);
+      padding: 8px 15px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 500px) {
+      .puzzle-container {
+        width: 320px;
+        height: 320px;
+      }
+      
+      .container {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧩 Tile Puzzle Game</h1>
+    
+    <div class="stats">
+      <span>Moves: <strong id="move-count">0</strong></span>
+      <span>Time: <strong id="timer">0s</strong></span>
+    </div>
+    
+    <div id="puzzle-container" class="puzzle-container"></div>
+    
+    <div class="controls">
+      <button id="shuffle-btn">Shuffle</button>
+      <button id="solve-btn">Solve</button>
+      <button id="reset-btn">Reset</button>
+    </div>
+    
+    <div class="difficulty">
+      <button data-size="3">3x3</button>
+      <button data-size="4" class="active">4x4</button>
+      <button data-size="5">5x5</button>
+    </div>
+    
+    <p id="message"></p>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Game configuration
+      let GRID_SIZE = 4;
+      let TILE_COUNT = GRID_SIZE * GRID_SIZE;
+      let tiles = [];
+      let emptyTileIndex = TILE_COUNT - 1;
+      let moveCount = 0;
+      let gameStarted = false;
+      let timerInterval = null;
+      let seconds = 0;
+      
+      // DOM elements
+      const puzzleContainer = document.getElementById('puzzle-container');
+      const shuffleBtn = document.getElementById('shuffle-btn');
+      const solveBtn = document.getElementById('solve-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const messageEl = document.getElementById('message');
+      const moveCountEl = document.getElementById('move-count');
+      const timerEl = document.getElementById('timer');
+      const difficultyBtns = document.querySelectorAll('.difficulty button');
+      
+      // Initialize the game
+      function initGame() {
+        clearInterval(timerInterval);
+        seconds = 0;
+        timerEl.textContent = '0s';
+        moveCount = 0;
+        moveCountEl.textContent = '0';
+        messageEl.textContent = '';
+        gameStarted = false;
+        
+        createBoard();
+        shuffleBoard();
+      }
+      
+      // Create the game board
+      function createBoard() {
+        puzzleContainer.innerHTML = '';
+        puzzleContainer.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
+        puzzleContainer.style.gridTemplateRows = `repeat(${GRID_SIZE}, 1fr)`;
+        
+        tiles = [];
+        
+        for (let i = 0; i < TILE_COUNT; i++) {
+          const tile = document.createElement('div');
+          
+          if (i === emptyTileIndex) {
+            tile.classList.add('tile', 'empty');
+          } else {
+            tile.classList.add('tile');
+            tile.textContent = i + 1;
+            tile.dataset.number = i + 1;
+          }
+          
+          tile.dataset.index = i;
+          tiles.push(tile);
+          puzzleContainer.appendChild(tile);
+        }
+        
+        // Add event listeners to tiles
+        tiles.forEach(tile => {
+          if (!tile.classList.contains('empty')) {
+            tile.addEventListener('click', handleTileClick);
+          }
+        });
+      }
+      
+      // Handle tile click
+      function handleTileClick(e) {
+        if (!gameStarted) {
+          startTimer();
+          gameStarted = true;
+        }
+        
+        const clickedIndex = parseInt(e.target.dataset.index);
+        
+        if (isMovable(clickedIndex)) {
+          moveTile(clickedIndex);
+          moveCount++;
+          moveCountEl.textContent = moveCount;
+          checkWin();
+        }
+      }
+      
+      // Check if a tile can be moved
+      function isMovable(index) {
+        const emptyRow = Math.floor(emptyTileIndex / GRID_SIZE);
+        const emptyCol = emptyTileIndex % GRID_SIZE;
+        const tileRow = Math.floor(index / GRID_SIZE);
+        const tileCol = index % GRID_SIZE;
+        
+        // Check if the tile is adjacent to the empty space
+        return (Math.abs(emptyRow - tileRow) === 1 && emptyCol === tileCol) ||
+               (Math.abs(emptyCol - tileCol) === 1 && emptyRow === tileRow);
+      }
+      
+      // Move a tile
+      function moveTile(index) {
+        // Swap the tile with the empty space
+        const temp = tiles[index];
+        tiles[index] = tiles[emptyTileIndex];
+        tiles[emptyTileIndex] = temp;
+        
+        // Update dataset index
+        tiles[index].dataset.index = index;
+        tiles[emptyTileIndex].dataset.index = emptyTileIndex;
+        
+        // Update the DOM
+        puzzleContainer.innerHTML = '';
+        tiles.forEach(tile => puzzleContainer.appendChild(tile));
+        
+        // Add event listeners again
+        tiles.forEach(tile => {
+          if (!tile.classList.contains('empty')) {
+            tile.addEventListener('click', handleTileClick);
+          }
+        });
+        
+        // Update empty tile index
+        emptyTileIndex = index;
+      }
+      
+      // Shuffle the board
+      function shuffleBoard() {
+        messageEl.textContent = '';
+        moveCount = 0;
+        moveCountEl.textContent = '0';
+        
+        // Make many random moves to ensure the puzzle is solvable
+        for (let i = 0; i < 1000; i++) {
+          const movableTiles = [];
+          
+          // Find all movable tiles
+          for (let j = 0; j < TILE_COUNT; j++) {
+            if (j !== emptyTileIndex && isMovable(j)) {
+              movableTiles.push(j);
+            }
+          }
+          
+          // Randomly select a movable tile
+          const randomIndex = Math.floor(Math.random() * movableTiles.length);
+          moveTile(movableTiles[randomIndex]);
+        }
+        
+        // Reset move count after shuffling
+        moveCount = 0;
+        moveCountEl.textContent = '0';
+      }
+      
+      // Check if the player has won
+      function checkWin() {
+        for (let i = 0; i < TILE_COUNT - 1; i++) {
+          if (parseInt(tiles[i].dataset.number) !== i + 1) {
+            return;
+          }
+        }
+        
+        // Player has won!
+        clearInterval(timerInterval);
+        messageEl.textContent = '🎉 Congratulations! You solved the puzzle!';
+        
+        // Confetti effect
+        for (let i = 0; i < 50; i++) {
+          setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'fixed';
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+            confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            confetti.style.borderRadius = '50%';
+            confetti.style.top = '0';
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.animation = `fall ${Math.random() * 2 + 1}s linear forwards`;
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+              confetti.remove();
+            }, 3000);
+          }, i * 100);
+        }
+        
+        // Add CSS for confetti animation
+        const style = document.createElement('style');
+        style.textContent = `
+          @keyframes fall {
+            to {
+              transform: translateY(100vh) rotate(${Math.random() * 360}deg);
+              opacity: 0;
+            }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+      
+      // Start the timer
+      function startTimer() {
+        clearInterval(timerInterval);
+        seconds = 0;
+        timerInterval = setInterval(() => {
+          seconds++;
+          timerEl.textContent = `${seconds}s`;
+        }, 1000);
+      }
+      
+      // Solve the puzzle (for demo purposes)
+      function solvePuzzle() {
+        clearInterval(timerInterval);
+        gameStarted = false;
+        
+        // Simply recreate the board in solved state
+        createBoard();
+        messageEl.textContent = 'Puzzle solved!';
+      }
+      
+      // Reset the game
+      function resetGame() {
+        clearInterval(timerInterval);
+        gameStarted = false;
+        seconds = 0;
+        timerEl.textContent = '0s';
+        moveCount = 0;
+        moveCountEl.textContent = '0';
+        messageEl.textContent = '';
+        
+        createBoard();
+        shuffleBoard();
+      }
+      
+      // Change difficulty
+      function changeDifficulty(size) {
+        GRID_SIZE = size;
+        TILE_COUNT = GRID_SIZE * GRID_SIZE;
+        emptyTileIndex = TILE_COUNT - 1;
+        resetGame();
+        
+        // Update active button
+        difficultyBtns.forEach(btn => {
+          if (parseInt(btn.dataset.size) === size) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+      
+      // Event listeners
+      shuffleBtn.addEventListener('click', () => {
+        resetGame();
+      });
+      
+      solveBtn.addEventListener('click', solvePuzzle);
+      
+      resetBtn.addEventListener('click', resetGame);
+      
+      difficultyBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          changeDifficulty(parseInt(btn.dataset.size));
+        });
+      });
+      
+      // Initialize the game
+      initGame();
+    });
+  </script>
+</body>
+</html>

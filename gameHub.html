@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Game Hub</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #141E30, #243B55);
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #4e54c8, #8f94fb);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      color: #fff !important;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .game-menu .card {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      border-radius: 20px;
+      transition: 0.3s;
+      color: #fff;
+    }
+
+    .game-menu .card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .game {
+      display: none;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .active {
+      display: block;
+    }
+
+    canvas {
+      background: black;
+      border: 2px solid #fff;
+      border-radius: 12px;
+      margin: 20px auto;
+      display: block;
+    }
+
+    .back {
+      margin-top: 20px;
+      background: crimson;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 25px;
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    .back:hover {
+      background: #ff4d6d;
+    }
+
+    /* New styles for game cards in the list */
+    .card {
+      border: none;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .card-text {
+      font-size: 1rem;
+      color: #ddd;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#"><i class="bi bi-controller"></i> Game Hub</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>🎮 Welcome to Game Hub</h1>
+    <p class="lead">Choose a game and start playing instantly!</p>
+  </section>
+
+  <!-- Return Home button -->
+  <div class="container">
+    <div class="d-flex justify-content-end my-3">
+      <a href="home.html" class="btn btn-secondary">Return Home</a>
+    </div>
+  </div>
+
+  <!-- Game Menu -->
+  <div id="menu" class="container game-menu active">
+    <div class="row g-4">
+      <!-- Add other games similarly as cards -->
+    </div>
+  </div>
+
+  <!-- Example Game Section -->
+  <div id="puzzle" class="game">
+    <h2>🔤 Alphabet Puzzle</h2>
+    <p>Click the letters in order: A → Z</p>
+    <div id="letters"></div>
+    <button class="back" onclick="goHome()">⬅ Back</button>
+  </div>
+
+  <!-- New Game List Section with uniform styling for new games -->
+  <div class="container my-5">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      <!-- Memory Match -->
+      <a href="memoryMatch.html">
+        <div class="col">
+          <div class="card text-white" style="background: linear-gradient(45deg, #3a7bd5, #00d2ff);">
+            <img src="memoryMatch.png" class="card-img-top" alt="Memory Match">
+            <div class="card-body" style="background: rgba(0,0,0,0.6);">
+              <h5 class="card-title">🧠 Memory Match</h5>
+              <p class="card-text">Sharpen your memory by matching pairs of cards in a timed challenge.</p>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Brick Breaker -->
+      <a href="brickBreaker.html">
+        <div class="col">
+          <div class="card text-white" style="background: linear-gradient(45deg, #3a7bd5, #00d2ff);">
+            <img src="brickBreaker.png" class="card-img-top" alt="Brick Breaker">
+            <div class="card-body" style="background: rgba(0,0,0,0.6);">
+              <h5 class="card-title">🧱 Brick Breaker</h5>
+              <p class="card-text">Bounce the ball to break bricks and score points.</p>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Tic Tac Toe -->
+      <a href="ticTac.html">
+        <div class="col">
+          <div class="card text-white" style="background: linear-gradient(45deg, #3a7bd5, #00d2ff);">
+            <img src="ticToe.png" class="card-img-top" alt="Tic Tac Toe">
+            <div class="card-body" style="background: rgba(0,0,0,0.6);">
+              <h5 class="card-title">❌⭕ Tic Tac Toe</h5>
+              <p class="card-text">Enjoy this timeless game of strategy for two players.</p>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Word Puzzle -->
+      <a href="wordPuzzle.html">
+        <div class="col">
+          <div class="card text-white" style="background: linear-gradient(45deg, #3a7bd5, #00d2ff);">
+            <img src="wordPuzz.png" class="card-img-top" alt="Word Puzzle">
+            <div class="card-body" style="background: rgba(0,0,0,0.6);">
+              <h5 class="card-title">🔠 Word Puzzle</h5>
+              <p class="card-text">Solve puzzles by rearranging letters to form meaningful words.</p>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 8 tile -->
+      <a href="tilePuzzle.html">
+        <div class="col">
+          <div class="card text-white" style="background: linear-gradient(45deg, #3a7bd5, #00d2ff);">
+            <img src="https://via.placeholder.com/300x200?text=8-Tile+Puzzle" class="card-img-top" alt="8-Tile Puzzle">
+            <div class="card-body" style="background: rgba(0,0,0,0.6);">
+              <h5 class="card-title">🧩 Tile Puzzle</h5>
+              <p class="card-text">Slide the tiles within a grid to arrange them in the correct order with
+                one empty space.
+              </p>
+
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Guess the Number -->
+      <a href="numberGuess.html">
+        <div class="col">
+          <div class="card text-white" style="background: linear-gradient(45deg, #3a7bd5, #00d2ff);">
+            <img src="https://via.placeholder.com/300x200?text=Guess+the+Number" class="card-img-top"
+              alt="Guess the Number">
+            <div class="card-body" style="background: rgba(0,0,0,0.6);">
+              <h5 class="card-title">🎲 Guess the Number</h5>
+              <p class="card-text">Test your intuition by guessing the correct number in a fun challenge.</p>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Keep your existing JavaScript functions (startGame, goHome, etc.)
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

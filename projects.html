@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Hub</title>
+<style>
+    /* ====== RESET & BASE ====== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    body {
+        background: #f4f6f8;
+        color: #333;
+    }
+
+    /* ====== HEADER ====== */
+    header {
+        background: linear-gradient(135deg, #4f46e5, #6d28d9);
+        color: white;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    /* ====== NAVIGATION ====== */
+    nav {
+        display: flex;
+        gap: 1rem;
+    }
+    nav button {
+        background: rgba(255,255,255,0.15);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    nav button:hover, nav button.active {
+        background: rgba(255,255,255,0.35);
+    }
+
+    /* ====== MAIN CONTENT ====== */
+    main {
+        padding: 2rem;
+    }
+
+    /* ====== CARD GRID ====== */
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    /* ====== CARD ====== */
+    .card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+    .card-content {
+        padding: 1rem;
+    }
+    .profile {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 0.8rem;
+    }
+    .profile img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .profile h3 {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    .project-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #4f46e5;
+    }
+    .project-desc {
+        font-size: 0.9rem;
+        color: #555;
+        margin-bottom: 0.8rem;
+    }
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    .tag {
+        background: #eef2ff;
+        color: #4f46e5;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+    }
+
+    /* ====== PLACEHOLDER ====== */
+    .placeholder {
+        text-align: center;
+        padding: 3rem;
+        font-size: 1.2rem;
+        color: #666;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🚀 Project Hub</h1>
+    <nav>
+        <button id="seeProjectsBtn" class="active">See Other's Projects</button>
+        <a href="projectPartner.html"><button id="findPartnerBtn">Find Your Project Partner</button></a>
+    </nav>
+</header>
+
+<main>
+    <!-- See Other's Projects Section -->
+    <section id="seeProjectsSection" class="card-grid">
+        <!-- Dummy Project Cards -->
+        <div class="card">
+            <img src="https://source.unsplash.com/600x400/?technology,code" alt="Project Image">
+            <div class="card-content">
+                <div class="profile">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Profile">
+                    <h3>Arjun Mehta</h3>
+                </div>
+                <div class="project-title">AI Chatbot for Education</div>
+                <div class="project-desc">An intelligent chatbot that helps students with instant answers and study resources.</div>
+                <div class="tags">
+                    <span class="tag">AI</span>
+                    <span class="tag">NLP</span>
+                    <span class="tag">Education</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://source.unsplash.com/600x400/?app,design" alt="Project Image">
+            <div class="card-content">
+                <div class="profile">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Profile">
+                    <h3>Priya Sharma</h3>
+                </div>
+                <div class="project-title">Fitness Tracker App</div>
+                <div class="project-desc">A mobile app to track workouts, diet, and progress with gamification features.</div>
+                <div class="tags">
+                    <span class="tag">Mobile</span>
+                    <span class="tag">Health</span>
+                    <span class="tag">UI/UX</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://source.unsplash.com/600x400/?website,development" alt="Project Image">
+            <div class="card-content">
+                <div class="profile">
+                    <img src="https://randomuser.me/api/portraits/men/12.jpg" alt="Profile">
+                    <h3>Ravi Kumar</h3>
+                </div>
+                <div class="project-title">E-commerce Website</div>
+                <div class="project-desc">A responsive online store with secure payment integration and product recommendations.</div>
+                <div class="tags">
+                    <span class="tag">Web</span>
+                    <span class="tag">E-commerce</span>
+                    <span class="tag">JavaScript</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://source.unsplash.com/600x400/?data,analytics" alt="Project Image">
+            <div class="card-content">
+                <div class="profile">
+                    <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Profile">
+                    <h3>Neha Verma</h3>
+                </div>
+                <div class="project-title">Data Visualization Dashboard</div>
+                <div class="project-desc">An interactive dashboard to visualize business KPIs with real-time updates.</div>
+                <div class="tags">
+                    <span class="tag">Data</span>
+                    <span class="tag">Visualization</span>
+                    <span class="tag">React</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const seeProjectsBtn = document.getElementById('seeProjectsBtn');
+    const findPartnerBtn = document.getElementById('findPartnerBtn');
+    const seeProjectsSection = document.getElementById('seeProjectsSection');
+    const findPartnerSection = document.getElementById('findPartnerSection');
+
+    seeProjectsBtn.addEventListener('click', () => {
+        seeProjectsSection.style.display = 'grid';
+        findPartnerSection.style.display = 'none';
+        seeProjectsBtn.classList.add('active');
+        findPartnerBtn.classList.remove('active');
+    });
+
+    findPartnerBtn.addEventListener('click', () => {
+        seeProjectsSection.style.display = 'none';
+        findPartnerSection.style.display = 'block';
+        findPartnerBtn.classList.add('active');
+        seeProjectsBtn.classList.remove('active');
+    });
+</script>
+
+</body>
+</html>

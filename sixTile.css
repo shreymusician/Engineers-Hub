@@ -1,0 +1,91 @@
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: linear-gradient(135deg, #89f7fe, #66a6ff);
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+#game-container {
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+#stats {
+  margin-bottom: 15px;
+  font-size: 1.2em;
+}
+
+#puzzle-container {
+  display: grid;
+  grid-template-columns: repeat(4, 100px);
+  grid-template-rows: repeat(4, 100px);
+  gap: 3px;
+  margin-bottom: 20px;
+  border: 4px solid white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  position: relative; /* For tile animations */
+}
+
+.tile {
+  width: 100px;
+  height: 100px;
+  /* --- CHANGE THIS URL TO YOUR IMAGE --- */
+  background-image: url('https://picsum.photos/400/400'); 
+  background-size: 400px 400px;
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+  border-radius: 4px;
+}
+
+.tile:hover {
+  transform: scale(1.05);
+  z-index: 10;
+}
+
+.empty {
+  background-image: none;
+  background-color: rgba(255, 255, 255, 0.7);
+  cursor: default;
+}
+
+.empty:hover {
+  transform: none;
+}
+
+#shuffle-btn {
+  padding: 12px 25px;
+  font-size: 18px;
+  border: none;
+  background: #ff4757;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-weight: bold;
+}
+
+#shuffle-btn:hover {
+  background: #e02f3f;
+}
+
+#message {
+  font-size: 20px;
+  font-weight: bold;
+  color: #feca57;
+  height: 25px; /* Reserve space to prevent layout shift */
+  margin-top: 15px;
+}
+
+.tile.empty {
+    background: #eee;
+    border: 2px dashed #999;
+    color: transparent;
+}

@@ -1,0 +1,94 @@
+/* ===========================
+   Engineer's Help Chatbot - Enhanced UI
+   =========================== */
+
+/* Chat window container */
+.chat-window {
+  height: 400px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #fdfdfd, #f8f9fa);
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.05);
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+.chat-window::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-window::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+/* Message bubbles */
+.message {
+  padding: 12px 16px;
+  border-radius: 20px;
+  max-width: 75%;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  animation: fadeIn 0.3s ease-in-out;
+  word-wrap: break-word;
+}
+
+/* User messages */
+.message.user {
+  background: linear-gradient(135deg, #0d6efd, #3a8ef6);
+  color: white;
+  align-self: flex-end;
+  text-align: right;
+  box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3);
+}
+
+/* Bot messages */
+.message.bot {
+  background: #e9f7ff;
+  color: #333;
+  align-self: flex-start;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Typing indicator */
+.typing {
+  font-style: italic;
+  color: #6c757d;
+  font-size: 0.85rem;
+  background: transparent;
+  padding: 5px 10px;
+}
+
+/* Smooth fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Input field styling */
+#chat-input {
+  border-radius: 25px;
+  padding: 10px 15px;
+  border: 1px solid #ced4da;
+  transition: all 0.2s ease-in-out;
+}
+#chat-input:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Send button styling */
+button[type="submit"] {
+  border-radius: 25px;
+  padding: 0 20px;
+  font-weight: 500;
+  transition: background 0.2s ease-in-out;
+}
+button[type="submit"]:hover {
+  background: #0b5ed7;
+}
